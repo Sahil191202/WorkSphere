@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -9,12 +10,14 @@ import { errorHandler, notFoundHandler } from './core/middleware/errorHandler.js
 import { requestIdMiddleware } from './core/middleware/requestId.js';
 import { sanitizeInput } from './core/middleware/sanitize.js';
 import { sendSuccess } from './core/utils/response.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createUserRouter } from './modules/users/user.routes.js';
 
 /**
  * Builds and configures the Express application without binding to a network port.
  * Keeping app construction separate from server.listen() enables fast Supertest integration tests.
  */
-export function createApp() {
+export function createApp({ authService } = {}) {
   const app = express();
 
   // Trust first proxy hop (Nginx) so req.ip and secure cookies behave accurately
@@ -34,7 +37,7 @@ export function createApp() {
     })
   );
 
-  // 2. Security headers, CORS, body parsing limits, and NoSQL operator sanitization
+  // 2. Security headers, CORS, body parsing limits, cookies, and NoSQL operator sanitization
   app.use(helmet());
   app.use(
     cors({
@@ -44,12 +47,13 @@ export function createApp() {
   );
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+  app.use(cookieParser());
   app.use(sanitizeInput);
 
   // 3. Health endpoints (outside /api/v1 prefix for Nginx/infra probes)
   app.use('/health', createHealthRouter());
 
-  // 4. Versioned API v1 base route
+  // 4. Versioned API v1 routes
   app.get('/api/v1', (_req, res) => {
     sendSuccess(res, {
       data: {
@@ -59,6 +63,9 @@ export function createApp() {
       },
     });
   });
+
+  app.use('/api/v1/auth', createAuthRouter({ authService }));
+  app.use('/api/v1/users', createUserRouter());
 
   // 5. Fallback 404 & centralized error normalization
   app.use(notFoundHandler);
