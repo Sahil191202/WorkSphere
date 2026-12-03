@@ -1,4 +1,5 @@
 import { NotFoundError } from '../../core/errors/AppError.js';
+import { tenantService } from '../tenants/tenant.service.js';
 import { userRepository } from './user.repository.js';
 
 export const userService = {
@@ -22,8 +23,7 @@ export const userService = {
     return user;
   },
 
-  async listUserOrganizations(_userId) {
-    // Populated by tenants/memberships module in Milestone 3.2
-    return [];
+  async listUserOrganizations(userId) {
+    return tenantService.listOrganizationsForUser(userId);
   },
 };

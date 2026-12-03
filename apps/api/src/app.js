@@ -11,13 +11,14 @@ import { requestIdMiddleware } from './core/middleware/requestId.js';
 import { sanitizeInput } from './core/middleware/sanitize.js';
 import { sendSuccess } from './core/utils/response.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createTenantRouter } from './modules/tenants/tenant.routes.js';
 import { createUserRouter } from './modules/users/user.routes.js';
 
 /**
  * Builds and configures the Express application without binding to a network port.
  * Keeping app construction separate from server.listen() enables fast Supertest integration tests.
  */
-export function createApp({ authService } = {}) {
+export function createApp({ authService, tenantService } = {}) {
   const app = express();
 
   // Trust first proxy hop (Nginx) so req.ip and secure cookies behave accurately
@@ -66,6 +67,7 @@ export function createApp({ authService } = {}) {
 
   app.use('/api/v1/auth', createAuthRouter({ authService }));
   app.use('/api/v1/users', createUserRouter());
+  app.use('/api/v1/orgs', createTenantRouter({ tenantService }));
 
   // 5. Fallback 404 & centralized error normalization
   app.use(notFoundHandler);

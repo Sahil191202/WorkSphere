@@ -42,3 +42,20 @@ export async function pingDatabase() {
   await mongoose.connection.db.admin().ping();
   return true;
 }
+
+/**
+ * Executes an async callback inside a MongoDB Replica Set ACID transaction.
+ * Automatically commits on success and aborts on any thrown error.
+ */
+export async function runInTransaction(work) {
+  const session = await mongoose.startSession();
+  try {
+    let result;
+    await session.withTransaction(async () => {
+      result = await work(session);
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}
