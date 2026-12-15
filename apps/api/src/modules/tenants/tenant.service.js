@@ -313,6 +313,30 @@ export function createTenantService({ mailer = defaultMailer } = {}) {
         $set: { status: 'REMOVED' },
       });
     },
+
+    /**
+     * Verifies that all provided userIds hold ACTIVE membership in the given organization.
+     * Prevents cross-tenant user linking (e.g., adding an Org B user to an Org A project).
+     */
+    async assertUsersAreActiveMembers(organizationId, userIds = []) {
+      const uniqueIds = [...new Set(userIds.map(String))];
+      if (uniqueIds.length === 0) return;
+
+      const activeMemberships = await tenantRepository.findActiveMembershipsByUserIds(
+        organizationId,
+        uniqueIds
+      );
+
+      if (activeMemberships.length !== uniqueIds.length) {
+        const foundSet = new Set(activeMemberships.map((m) => String(m.userId)));
+        const invalidIds = uniqueIds.filter((id) => !foundSet.has(id));
+        throw new BadRequestError(
+          'One or more users are not active members of this organization',
+          'INVALID_ORG_MEMBERS',
+          { invalidUserIds: invalidIds }
+        );
+      }
+    },
   };
 }
 

@@ -11,6 +11,8 @@ import { requestIdMiddleware } from './core/middleware/requestId.js';
 import { sanitizeInput } from './core/middleware/sanitize.js';
 import { sendSuccess } from './core/utils/response.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createProjectRouter } from './modules/projects/project.routes.js';
+import { createTeamRouter } from './modules/teams/team.routes.js';
 import { createTenantRouter } from './modules/tenants/tenant.routes.js';
 import { createUserRouter } from './modules/users/user.routes.js';
 
@@ -67,6 +69,8 @@ export function createApp({ authService, tenantService } = {}) {
 
   app.use('/api/v1/auth', createAuthRouter({ authService }));
   app.use('/api/v1/users', createUserRouter());
+  app.use('/api/v1/orgs/:orgId/teams', createTeamRouter());
+  app.use('/api/v1/orgs/:orgId/projects', createProjectRouter());
   app.use('/api/v1/orgs', createTenantRouter({ tenantService }));
 
   // 5. Fallback 404 & centralized error normalization

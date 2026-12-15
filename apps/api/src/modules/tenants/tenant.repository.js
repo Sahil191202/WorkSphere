@@ -69,6 +69,14 @@ export const tenantRepository = {
     return membershipTenantRepo.count(organizationId, filter);
   },
 
+  findActiveMembershipsByUserIds(organizationId, userIds) {
+    return membershipTenantRepo.find(
+      organizationId,
+      { userId: { $in: userIds }, status: 'ACTIVE' },
+      { select: 'userId role', lean: true }
+    );
+  },
+
   updateMembership(organizationId, userId, update, session) {
     return membershipTenantRepo.findOneAndUpdate(
       organizationId,
