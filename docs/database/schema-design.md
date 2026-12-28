@@ -108,7 +108,7 @@ erDiagram
   - `{ organizationId: 1, projectId: 1, status: 1, order: 1 }` — Kanban column rendering (ESR).
   - `{ organizationId: 1, assigneeIds: 1, status: 1, dueDate: 1 }` — "My Tasks" dashboard.
   - `{ organizationId: 1, parentTaskId: 1 }` (Partial: `{ parentTaskId: { $type: "objectId" } }`) — Subtasks lookup.
-  - `{ organizationId: 1, dueDate: 1 }` (Partial: `{ dueDate: { $type: "date" }, status: { $ne: "DONE" } }`) — Overdue task scans.
+  - `{ organizationId: 1, dueDate: 1 }` (Partial: `{ dueDate: { $type: "date" }, status: { $in: ["TODO", "IN_PROGRESS", "IN_REVIEW"] } }` — MongoDB partial indexes disallow `$ne`) — Overdue task scans.
   - `{ title: "text", description: "text", taskKey: "text" }` — Text search.
 
 #### `comments`
