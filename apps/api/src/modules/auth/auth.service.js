@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { env } from '../../config/env.js';
+import { mailer as defaultMailer } from '../../core/email/mailer.js';
 import {
   BadRequestError,
   ConflictError,
@@ -24,19 +25,6 @@ const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
 // preventing timing side-channels from leaking registered email addresses.
 const DUMMY_SCRYPT_HASH =
   'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
-
-/**
- * Default mailer port logs delivery metadata in dev and is replaced by
- * the BullMQ email queue producer in Phase 6.
- */
-const defaultMailer = {
-  async sendEmailVerification({ email }) {
-    logger.info({ email }, 'Queued email verification dispatch (stub)');
-  },
-  async sendPasswordReset({ email }) {
-    logger.info({ email }, 'Queued password reset dispatch (stub)');
-  },
-};
 
 function getRefreshExpiryDate() {
   return new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000);

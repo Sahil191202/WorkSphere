@@ -8,6 +8,7 @@ import { createTenantController } from './tenant.controller.js';
 import {
   createInvitationSchema,
   createOrgSchema,
+  invitationIdParamSchema,
   invitationTokenSchema,
   listMembersSchema,
   memberUserParamSchema,
@@ -62,11 +63,22 @@ export function createTenantRouter({ tenantService } = {}) {
     controller.removeMember
   );
 
+  orgRouter.get(
+    '/invitations',
+    requirePermission(PERMISSIONS.MEMBER_INVITE),
+    controller.listPendingInvitations
+  );
   orgRouter.post(
     '/invitations',
     requirePermission(PERMISSIONS.MEMBER_INVITE),
     validate(createInvitationSchema),
     controller.createInvitation
+  );
+  orgRouter.delete(
+    '/invitations/:invitationId',
+    requirePermission(PERMISSIONS.MEMBER_INVITE),
+    validate(invitationIdParamSchema),
+    controller.revokeInvitation
   );
 
   router.use('/:orgId', orgRouter);

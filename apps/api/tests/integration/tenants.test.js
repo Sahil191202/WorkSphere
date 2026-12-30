@@ -109,6 +109,13 @@ describe('Module 2: Multi-Tenancy, RBAC & Cross-Tenant Isolation Tests', () => {
     expect(inviteRes.status).toBe(201);
     expect(sentInvites).toHaveLength(1);
 
+    const listInvitesRes = await request(app)
+      .get(`/api/v1/orgs/${orgId}/invitations`)
+      .set('Authorization', `Bearer ${alice.token}`);
+    expect(listInvitesRes.status).toBe(200);
+    expect(listInvitesRes.body.data.invitations).toHaveLength(1);
+    expect(listInvitesRes.body.data.invitations[0].email).toBe('charlie@ext.dev');
+
     const inviteToken = sentInvites[0].token;
 
     // Bob cannot hijack Charlie's invitation token

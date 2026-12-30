@@ -355,6 +355,15 @@ export function MembersPage() {
     },
   });
 
+  const { data: pendingInvitations = [], isLoading: invitesLoading } = useQuery({
+    queryKey: ['invitations', orgId],
+    queryFn: async () => {
+      const res = await apiClient.get(`/orgs/${orgId}/invitations`);
+      return res.data.data.invitations;
+    },
+    enabled: canInvite,
+  });
+
   const members = membersResp?.data?.members || [];
   const meta = membersResp?.meta || { page: 1, limit: 20, total: 0 };
 
@@ -363,14 +372,25 @@ export function MembersPage() {
       const res = await apiClient.post(`/orgs/${orgId}/invitations`, payload);
       return res.data.data.invitation;
     },
-    onSuccess: () => {
+    onSuccess: (_inv, vars) => {
       setInviteOpen(false);
       setInviteEmail('');
       setInviteError('');
-      pushToast({ type: 'success', message: 'Invitation created and queued' });
+      queryClient.invalidateQueries({ queryKey: ['invitations', orgId] });
+      pushToast({ type: 'success', message: `Invitation email sent to ${vars.email}` });
     },
     onError: (err) => {
       setInviteError(err.response?.data?.error?.message || 'Unable to send invitation');
+    },
+  });
+
+  const revokeInvitation = useMutation({
+    mutationFn: async (invitationId) => {
+      await apiClient.delete(`/orgs/${orgId}/invitations/${invitationId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['invitations', orgId] });
+      pushToast({ type: 'info', message: 'Invitation revoked' });
     },
   });
 
@@ -517,6 +537,67 @@ export function MembersPage() {
           />
         }
       />
+
+      {canInvite && (
+        <section className="space-y-3 pt-2">
+          <div>
+            <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
+              Pending Invitations
+            </h2>
+            <p className="text-[12px] text-[var(--text-muted)]">
+              Invitations expire automatically after 7 days.
+            </p>
+          </div>
+          <DataTable
+            columns={[
+              {
+                key: 'email',
+                header: 'Invited Email',
+                render: (row) => (
+                  <span className="font-medium text-[var(--text-primary)]">{row.email}</span>
+                ),
+              },
+              {
+                key: 'role',
+                header: 'Role',
+                render: (row) => <Badge tone="neutral">{ROLE_LABELS[row.role] || row.role}</Badge>,
+              },
+              {
+                key: 'expiresAt',
+                header: 'Expires',
+                render: (row) => (
+                  <span className="text-[12px] text-[var(--text-muted)]">
+                    {new Date(row.expiresAt).toLocaleDateString()}
+                  </span>
+                ),
+              },
+              {
+                key: 'actions',
+                header: '',
+                align: 'right',
+                render: (row) => (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => revokeInvitation.mutate(row._id)}
+                    className="text-[var(--danger-text)]"
+                  >
+                    Revoke
+                  </Button>
+                ),
+              },
+            ]}
+            rows={pendingInvitations}
+            loading={invitesLoading}
+            emptyState={
+              <EmptyState
+                title="No pending invitations"
+                description="All sent invitations have been accepted, declined, or revoked."
+              />
+            }
+          />
+        </section>
+      )}
 
       <Modal
         open={inviteOpen}

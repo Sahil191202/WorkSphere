@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ToastViewport } from '../components/ui/Feedback.jsx';
 import { AccountSettingsPage } from '../features/account/AccountSettingsPage.jsx';
 import { ForgotPasswordPage, LoginPage, RegisterPage } from '../features/auth/AuthPages.jsx';
+import { ChatPage } from '../features/chat/ChatPage.jsx';
 import { ProjectsPage } from '../features/projects/ProjectsPage.jsx';
 import { KanbanBoardPage } from '../features/tasks/KanbanBoardPage.jsx';
 import { OrgSettingsPage } from '../features/workspace/OrgSettingsPage.jsx';
@@ -55,6 +56,7 @@ function AuthBootstrap({ children }) {
 function ProtectedRoute({ children }) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const isBootstrapping = useAuthStore((s) => s.isBootstrapping);
+  const location = useLocation();
 
   if (isBootstrapping) {
     return (
@@ -65,7 +67,12 @@ function ProtectedRoute({ children }) {
   }
 
   if (!accessToken) {
-    return <Navigate to="/login" replace />;
+    const target = `${location.pathname}${location.search}`;
+    const loginPath =
+      target && target !== '/workspaces'
+        ? `/login?redirect=${encodeURIComponent(target)}`
+        : '/login';
+    return <Navigate to={loginPath} replace />;
   }
 
   return children;
@@ -108,6 +115,7 @@ export function App() {
                 <Route index element={<WorkspaceOverviewPage />} />
                 <Route path="projects" element={<ProjectsPage />} />
                 <Route path="projects/:projectId" element={<KanbanBoardPage />} />
+                <Route path="chat" element={<ChatPage />} />
                 <Route path="teams" element={<TeamsPage />} />
                 <Route path="members" element={<MembersPage />} />
                 <Route path="settings" element={<OrgSettingsPage />} />

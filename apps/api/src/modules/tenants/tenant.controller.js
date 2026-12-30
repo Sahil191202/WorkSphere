@@ -52,6 +52,21 @@ export function createTenantController(service = defaultTenantService) {
       sendSuccess(res, { statusCode: 201, data: { invitation } });
     },
 
+    async listPendingInvitations(req, res) {
+      const invitations = await service.listPendingInvitations({
+        organizationId: req.tenant.organizationId,
+      });
+      sendSuccess(res, { data: { invitations } });
+    },
+
+    async revokeInvitation(req, res) {
+      await service.revokeInvitation({
+        organizationId: req.tenant.organizationId,
+        invitationId: req.validated.params.invitationId,
+      });
+      sendSuccess(res, { data: { revoked: true } });
+    },
+
     async acceptInvitation(req, res) {
       const result = await service.acceptInvitation({
         userId: req.user.id,

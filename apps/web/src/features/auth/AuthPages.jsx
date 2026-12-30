@@ -1,6 +1,6 @@
 import { Layers } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ThemeToggle } from '../../components/layout/ThemeToggle.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { AlertBanner } from '../../components/ui/Feedback.jsx';
@@ -45,13 +45,24 @@ function AuthLayout({ title, subtitle, footer, children }) {
   );
 }
 
+function getSafeRedirect(searchParams) {
+  const raw = searchParams.get('redirect');
+  if (raw && raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw;
+  }
+  return '/workspaces';
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const setSession = useAuthStore((s) => s.setSession);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const redirectParam = searchParams.get('redirect');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -63,7 +74,7 @@ export function LoginPage() {
         user: res.data.data.user,
         accessToken: res.data.data.accessToken,
       });
-      navigate('/workspaces', { replace: true });
+      navigate(getSafeRedirect(searchParams), { replace: true });
     } catch (err) {
       setError(err.response?.data?.error?.message || 'Unable to sign in');
     } finally {
@@ -78,7 +89,14 @@ export function LoginPage() {
       footer={
         <>
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-[var(--primary)] hover:underline">
+          <Link
+            to={
+              redirectParam
+                ? `/register?redirect=${encodeURIComponent(redirectParam)}`
+                : '/register'
+            }
+            className="font-medium text-[var(--primary)] hover:underline"
+          >
             Create an account
           </Link>
         </>
@@ -125,12 +143,15 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const setSession = useAuthStore((s) => s.setSession);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const redirectParam = searchParams.get('redirect');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -143,7 +164,7 @@ export function RegisterPage() {
         user: loginRes.data.data.user,
         accessToken: loginRes.data.data.accessToken,
       });
-      navigate('/workspaces', { replace: true });
+      navigate(getSafeRedirect(searchParams), { replace: true });
     } catch (err) {
       setError(err.response?.data?.error?.message || 'Unable to create account');
     } finally {
@@ -158,7 +179,10 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-[var(--primary)] hover:underline">
+          <Link
+            to={redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login'}
+            className="font-medium text-[var(--primary)] hover:underline"
+          >
             Sign in
           </Link>
         </>

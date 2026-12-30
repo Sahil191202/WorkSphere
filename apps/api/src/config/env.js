@@ -35,6 +35,16 @@ const envSchema = z.object({
     .min(32, 'JWT_ACCESS_SECRET must be at least 32 characters for security'),
   JWT_ACCESS_EXPIRES_IN: z.string().min(1).default('15m'),
   JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  APP_URL: z.string().url().default('http://localhost:5173'),
+  SMTP_HOST: z.string().trim().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  SMTP_USER: z.string().trim().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  EMAIL_FROM: z.string().trim().min(1).default('WorkSphere <noreply@worksphere.local>'),
 });
 
 /**

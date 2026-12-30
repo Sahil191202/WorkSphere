@@ -70,3 +70,10 @@ export const memberUserParamSchema = {
     userId: objectIdString,
   }),
 };
+
+export const invitationIdParamSchema = {
+  params: z.object({
+    orgId: objectIdString,
+    invitationId: objectIdString,
+  }),
+};

@@ -1,23 +1,17 @@
 import crypto from 'node:crypto';
 import { runInTransaction } from '../../core/database/mongoose.js';
+import { mailer as defaultMailer } from '../../core/email/mailer.js';
 import {
   BadRequestError,
   ConflictError,
   ForbiddenError,
   NotFoundError,
 } from '../../core/errors/AppError.js';
-import { logger } from '../../core/logger/logger.js';
 import { generateOpaqueToken, hashToken } from '../../core/utils/crypto.js';
 import { userRepository } from '../users/user.repository.js';
 import { tenantRepository } from './tenant.repository.js';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-
-const defaultMailer = {
-  async sendOrganizationInvitation({ email, organizationName, role }) {
-    logger.info({ email, organizationName, role }, 'Queued organization invitation email (stub)');
-  },
-};
 
 function slugifyName(name) {
   const base = name
@@ -150,6 +144,18 @@ export function createTenantService({ mailer = defaultMailer } = {}) {
       });
 
       return { invitation };
+    },
+
+    async listPendingInvitations({ organizationId }) {
+      return tenantRepository.listPendingInvitations(organizationId);
+    },
+
+    async revokeInvitation({ organizationId, invitationId }) {
+      const revoked = await tenantRepository.revokeInvitationById(organizationId, invitationId);
+      if (!revoked) {
+        throw new NotFoundError('Pending invitation not found', 'INVITATION_NOT_FOUND');
+      }
+      return revoked;
     },
 
     async acceptInvitation({ userId, token }) {

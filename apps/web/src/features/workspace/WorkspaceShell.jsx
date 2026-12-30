@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -72,6 +73,7 @@ export function WorkspaceShell() {
   const workspaceItems = [
     { to: `/orgs/${orgId}`, end: true, icon: LayoutDashboard, label: 'Overview', visible: true },
     { to: `/orgs/${orgId}/projects`, icon: FolderKanban, label: 'Projects', visible: true },
+    { to: `/orgs/${orgId}/chat`, icon: MessageSquare, label: 'Chat', visible: true },
     { to: `/orgs/${orgId}/teams`, icon: UsersRound, label: 'Teams', visible: canReadDirectory },
     { to: `/orgs/${orgId}/members`, icon: Users, label: 'Members', visible: canReadDirectory },
   ].filter((i) => i.visible);

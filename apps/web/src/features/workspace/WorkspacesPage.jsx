@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Building2, Layers, LogOut, MailCheck, Plus, User } from 'lucide-react';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ThemeToggle } from '../../components/layout/ThemeToggle.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -24,9 +24,20 @@ export function WorkspacesPage() {
   const [orgSlug, setOrgSlug] = useState('');
   const [createError, setCreateError] = useState('');
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteToken, setInviteToken] = useState('');
   const [inviteError, setInviteError] = useState('');
+
+  useEffect(() => {
+    const tokenFromUrl = searchParams.get('inviteToken');
+    if (tokenFromUrl) {
+      setInviteToken(tokenFromUrl);
+      setInviteOpen(true);
+      searchParams.delete('inviteToken');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const { data: memberships = [], isLoading } = useQuery({
     queryKey: ['my-organizations'],

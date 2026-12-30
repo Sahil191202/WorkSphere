@@ -105,6 +105,26 @@ export const tenantRepository = {
     return invitationTenantRepo.create(organizationId, data);
   },
 
+  listPendingInvitations(organizationId) {
+    return invitationTenantRepo.find(
+      organizationId,
+      { status: 'PENDING', expiresAt: { $gt: new Date() } },
+      {
+        populate: { path: 'invitedBy', select: 'name email' },
+        sort: { createdAt: -1 },
+        lean: true,
+      }
+    );
+  },
+
+  revokeInvitationById(organizationId, invitationId) {
+    return invitationTenantRepo.findOneAndUpdate(
+      organizationId,
+      { _id: invitationId, status: 'PENDING' },
+      { $set: { status: 'REVOKED' } }
+    );
+  },
+
   findPendingInvitationByEmail(organizationId, email) {
     return invitationTenantRepo.findOne(organizationId, {
       email: email.toLowerCase().trim(),
